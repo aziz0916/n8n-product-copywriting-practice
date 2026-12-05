@@ -1,0 +1,414 @@
+{
+  "name": "商品資料整理與 AI 文案草稿",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "d98fd9e2-f0db-4ca6-b305-5fec498a1d5c",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "fileSelector": "/home/node/.n8n-files/products.json",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "5ed8959c-32d5-469c-bae8-747ae7d3ec0e",
+      "name": "Read/Write Files from Disk"
+    },
+    {
+      "parameters": {
+        "operation": "fromJson",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        416,
+        0
+      ],
+      "id": "cce1ceef-17e6-4f16-b659-2a8a697d7492",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "data",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        624,
+        0
+      ],
+      "id": "65986d61-947a-41b1-81e4-7fabfd39dba1",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "jsCode": "for (const item of $input.all()) {\n  const product = item.json;\n  const errors = [];\n\n  if (!product.name || !product.name.trim()) {\n    errors.push('缺少商品名稱');\n  }\n\n  if (product.price === null || product.price === undefined || product.price === '') {\n    errors.push('缺少價格');\n  }\n\n  product.validation_status = errors.length === 0 ? 'valid' : 'invalid';\n  product.validation_errors = errors.join('、');\n}\n\nreturn $input.all();"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        832,
+        0
+      ],
+      "id": "1725e82b-d79c-47ac-a1ec-5e04384704ec",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "88a5a317-75dd-4e00-be0e-000fc802828b",
+              "leftValue": "={{ $json.validation_status }}",
+              "rightValue": "valid",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1040,
+        0
+      ],
+      "id": "3ddf439c-5399-44ad-97ce-60fc9ff54ca4",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-3.1-flash-lite",
+          "mode": "list",
+          "cachedResultName": "models/gemini-3.1-flash-lite"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=請根據以下商品資料，撰寫一則繁體中文社群貼文草稿。\n\n商品名稱：{{ $json.name }}\n價格：新台幣 {{ $json.price }} 元\n商品特色：{{ $json.features.join('、') }}\n\n要求：\n1. 語氣親切，適合生活用品團購社群。\n2. 包含商品名稱、價格及提供的商品特色。\n3. 僅能使用上方明確提供的商品資訊，不可自行推測或補充商品品質、耐用性、清潔方式、優惠、團購活動或購買方式。\n4. 只輸出文案草稿，不要加上說明。"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        1248,
+        -96
+      ],
+      "id": "3a03a149-6e5c-406b-862e-08f6644fefcf",
+      "name": "Message a model",
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3053a727-409a-4cde-8e2f-035c7d082533",
+              "name": "draft_text",
+              "value": "={{ $json.content.parts[0].text }}",
+              "type": "string"
+            },
+            {
+              "id": "b6569d2b-98c2-4e1b-bbef-c1a15ef6d4ea",
+              "name": "product_id",
+              "value": "={{ $('If').item.json.product_id }}",
+              "type": "string"
+            },
+            {
+              "id": "2d283634-61a5-4ed6-ac98-b8ee4b470198",
+              "name": "name",
+              "value": "={{ $('If').item.json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "7fb6529c-2e03-4fd5-9719-3f6c28aa3e58",
+              "name": "price",
+              "value": "={{ $('If').item.json.price }}",
+              "type": "number"
+            },
+            {
+              "id": "f81dc716-f5ef-48c6-a168-f16fd5558dfa",
+              "name": "features",
+              "value": "={{ $('If').item.json.features.join('、') }}",
+              "type": "string"
+            },
+            {
+              "id": "dfa90263-0fc0-4f43-8120-37f0fd1c0ff8",
+              "name": "review_status",
+              "value": "待審核",
+              "type": "string"
+            },
+            {
+              "id": "421a7bb3-c0f8-4987-ad44-ebb1f101567e",
+              "name": "review_comment",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1600,
+        -96
+      ],
+      "id": "0636e3e4-f654-4d8e-ae6a-42370917b4a2",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        1808,
+        -96
+      ],
+      "id": "a1a24dde-2e91-4735-8a0e-444031464e94",
+      "name": "Convert to File"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "=/home/node/.n8n-files/review-{{ $execution.id }}.csv",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        2016,
+        -96
+      ],
+      "id": "abbebe6f-a43d-47cb-b0d8-44482bcdb54e",
+      "name": "Read/Write Files from Disk1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1810a01-6718-43b7-ab0b-e71298cd51ea",
+              "name": "features",
+              "value": "={{ $json.features.join('、') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1248,
+        96
+      ],
+      "id": "ea8a68ac-ef2e-4a76-bf8a-9a8aa31aea79",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        1456,
+        96
+      ],
+      "id": "6908af44-e613-45f5-9df0-59b02e41cf40",
+      "name": "Convert to File1"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "/home/node/.n8n-files/invalid-products-test.csv",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        1664,
+        96
+      ],
+      "id": "4ccf3036-ff18-42d5-b35e-162b769a695b",
+      "name": "Read/Write Files from Disk2"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Convert to File1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File1": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "b747d2b4-7cbc-43f4-a4c3-7a72b961ca63",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "3e93fe215827c7b7f907e03138640ae478830a7f3e41a0916722bf556d6b8242"
+  },
+  "id": "O15Pl0JyVaTAsgnE",
+  "tags": []
+}

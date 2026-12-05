@@ -1,0 +1,11 @@
+# 執行產生的 CSV 檔案
+data/*.csv
+
+# 本機環境變數與憑證
+.env
+.env.*
+
+# 編輯器與作業系統產生的檔案
+.vscode/
+.DS_Store
+Thumbs.db

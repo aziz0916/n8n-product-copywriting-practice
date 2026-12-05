@@ -1,0 +1,50 @@
+[
+  {
+    "product_id": "P001",
+    "name": "保溫隨行杯",
+    "price": 390,
+    "features": ["500 ml", "不鏽鋼杯身"]
+  },
+  {
+    "product_id": "P002",
+    "name": "摺疊購物袋",
+    "price": 120,
+    "features": ["可摺疊", "附收納袋"]
+  },
+  {
+    "product_id": "P003",
+    "name": "桌面收納盒",
+    "price": 250,
+    "features": ["三格設計", "適合整理文具"]
+  },
+  {
+    "product_id": "P004",
+    "name": "居家擦拭布",
+    "price": 99,
+    "features": ["一組 3 入", "可水洗"]
+  },
+  {
+    "product_id": "P005",
+    "name": "小夜燈",
+    "price": 320,
+    "features": ["暖光", "USB 供電"]
+  },
+  {
+    "product_id": "P006",
+    "name": "旅行盥洗包",
+    "price": 280,
+    "features": ["多隔層", "有提把"]
+  },
+  {
+    "product_id": "P007",
+    "name": "輕量雨傘",
+    "price": null,
+    "features": ["可摺疊"]
+  },
+  {
+    "product_id": "P008",
+    "name": "",
+    "price": 180,
+    "features": ["附收納袋"]
+  }
+]
